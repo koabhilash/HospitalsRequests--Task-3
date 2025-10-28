@@ -38,19 +38,6 @@
       transition: 0.3s;
     }
     .post-btn:hover { background: #218838; }
-
-    .logout-btn {
-      background: #dc3545;
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 500;
-      transition: 0.3s;
-    }
-    .logout-btn:hover { background: #c82333; }
-
     .card {
       border: 1px solid #e6e6e6;
       border-radius: 12px;
@@ -67,19 +54,13 @@
       justify-content: center;
       margin-top: 25px;
     }
-    .card p {
-      white-space: pre-line;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h4 id="greetingText">Hello, User!</h4>
-      <div>
-        <button class="post-btn me-2" onclick="window.location.href='post.html'">+ Add Post</button>
-        <button class="logout-btn" onclick="window.location.href='logout.php'">Logout</button>
-      </div>
+      <button class="post-btn" onclick="window.location.href='post.html'">+ Add Post</button>
     </div>
 
     <!-- Search Bar -->
@@ -114,29 +95,18 @@
   <script>
     let currentEditId = null;
     let currentPage = 1;
-    const limit = 3; // posts per page
-    let userRole = ""; // store user role
+    const limit = 5; // posts per page
 
     async function loadUsername() {
-  try {
-    const res = await fetch("get_username.php");
-    const data = await res.json();
-
-    if (data.username) {
-      document.getElementById("greetingText").textContent = `Hello, ${data.username}!`;
-      userRole = data.role || "";
-
-      // ✅ Hide "+ Add Post" button if user is admin
-      if (userRole === "admin") {
-        const addPostBtn = document.querySelector(".post-btn");
-        if (addPostBtn) addPostBtn.style.display = "none";
+      try {
+        const res = await fetch("get_username.php");
+        const data = await res.json();
+        if (data.username)
+          document.getElementById("greetingText").textContent = `Hello, ${data.username}!`;
+      } catch {
+        document.getElementById("greetingText").textContent = "Hello!";
       }
     }
-  } catch {
-    document.getElementById("greetingText").textContent = "Hello!";
-  }
-}
-
 
     async function loadPosts(search = "") {
       const container = document.getElementById("postsContainer");
@@ -161,22 +131,14 @@
         data.posts.forEach(post => {
           const card = document.createElement("div");
           card.className = "card mb-3";
-          
-          // Role-based button display
-          const actionButtons = userRole === "editor"
-            ? `
-              <div class="action-btns mt-2">
-                <button class="btn btn-sm btn-primary" onclick="openEditModal(${post.id}, '${post.title}', \`${post.content}\`)">Edit</button>
-                <button class="btn btn-sm btn-danger" onclick="deletePost(${post.id})">Delete</button>
-              </div>`
-            : ""; // No buttons for admin
-
           card.innerHTML = `
             <h5>${post.title}</h5>
             <p>${post.content}</p>
             <div class="text-end text-muted small">Posted on ${post.created_at}</div>
-            ${actionButtons}
-          `;
+            <div class="action-btns mt-2">
+              <button class="btn btn-sm btn-primary" onclick="openEditModal(${post.id}, '${post.title}', \`${post.content}\`)">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deletePost(${post.id})">Delete</button>
+            </div>`;
           container.appendChild(card);
         });
 
@@ -241,11 +203,8 @@
       loadPosts(search);
     });
 
-    // Load everything
-    (async () => {
-      await loadUsername();
-      await loadPosts();
-    })();
+    loadUsername();
+    loadPosts();
   </script>
 </body>
 </html>
